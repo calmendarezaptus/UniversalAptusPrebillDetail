@@ -13,3 +13,6 @@ export function screenUrl(base: string, params: Record<string, string>) {
   for (const [k, v] of Object.entries(params)) if (v) target.searchParams.set(k, v)
   return target.toString()
 }
+
+// CFDI de la factura (proyecto CFDI): abre la vista previa de esa factura.
+export const CFDI_URL = import.meta.env.VITE_CFDI_URL || 'https://universal-aptus-cfdi-portimbrar.onslate.com/'
