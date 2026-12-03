@@ -29,6 +29,7 @@ export interface Prebill {
   descuento_tipo: 'monto' | 'porcentaje' | null; descuento_valor: number; ajuste_tipo: 'monto' | 'porcentaje' | null; ajuste_valor: number
   invoice_id: string | null; invoice_number: string | null; creado_en: string; actualizado_en: string
   tipo_cambio: number | null; tipo_cambio_fuente: string | null; idioma: 'es' | 'en' | null; totales: Totales
+  proyecto_id?: number | null; proyecto_nombre?: string | null
 }
 type Row = Record<string, any>
 export interface PrebillDetalle extends Prebill {
