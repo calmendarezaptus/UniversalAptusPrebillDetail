@@ -23,6 +23,7 @@ import {
   type Edicion, type Linea, type Movimiento, type PrebillDetalle, type VistaFactura,
 } from '@/lib/prebills'
 import { MenuButton } from '@/components/MenuButton'
+import { useMonedas } from '@/lib/monedas'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 type Tipo = '' | 'monto' | 'porcentaje'
@@ -35,6 +36,7 @@ function App() {
   const params = useMemo(() => new URLSearchParams(window.location.search), [])
   const organizationId = params.get('organization_id')
   const prebillId = params.get('prebill_id')
+  const monedas = useMonedas(organizationId)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })
   const [imprimir, setImprimir] = useState(false)
   const showError = (title: string, error: unknown) => setStatusModal({ isOpen: true, type: 'error', title: uncertainOf(error) ? 'Resultado por verificar' : title, message: error instanceof Error ? error.message : 'Error.' })
@@ -198,6 +200,7 @@ function App() {
 
   const t = prebill?.totales
   const m = prebill?.moneda || ''
+  const base = monedas.base // moneda base del despacho: el tipo de cambio es de la moneda de la Prebill a esta
   const paso = prebill ? ESTADOS.indexOf(prebill.status === 'facturando' ? 'facturada' : prebill.status) : -1
 
   return (
@@ -403,14 +406,14 @@ function App() {
                         <SelectItem value="es">Español</SelectItem><SelectItem value="en">Inglés</SelectItem>
                       </SelectContent>
                     </Select>
-                    {m !== 'MXN' && (
+                    {m && m !== base && (
                       <div className="mt-3">
-                        <Label className={labelCls}>Tipo de cambio ({m} → MXN)</Label>
+                        <Label className={labelCls}>Tipo de cambio ({m} → {base})</Label>
                         <div className="mt-1 flex gap-2">
-                          <Input inputMode="decimal" value={tc} onChange={e => setTc(e.target.value)} disabled={!puedeEditar} placeholder="FIX de Banxico al facturar" className={inputCls} />
+                          <Input inputMode="decimal" value={tc} onChange={e => setTc(e.target.value)} disabled={!puedeEditar} placeholder={base === 'MXN' ? 'FIX de Banxico al facturar' : 'El del día al facturar'} className={inputCls} />
                           {puedeEditar && <Button size="sm" variant="outline" className="h-9" disabled={saving || tc.trim() === (prebill.tipo_cambio ? String(prebill.tipo_cambio) : '')} onClick={() => void guardarTc()}>Guardar</Button>}
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-500">Vacío = el FIX de Banxico del día en que se facture.</p>
+                        <p className="mt-1 text-[11px] text-slate-500">{base === 'MXN' ? 'Vacío = el FIX de Banxico del día en que se facture.' : 'Vacío = el tipo de cambio del día en que se facture.'}</p>
                       </div>
                     )}
                   </div>
