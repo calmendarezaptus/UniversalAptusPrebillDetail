@@ -24,6 +24,7 @@ import {
 } from '@/lib/prebills'
 import { MenuButton } from '@/components/MenuButton'
 import { useMonedas } from '@/lib/monedas'
+import { impuestoDespacho, usePerfil } from '@/lib/perfil'
 
 type Modal = { isOpen: boolean; type: StatusModalType; title: string; message: string }
 type Tipo = '' | 'monto' | 'porcentaje'
@@ -32,6 +33,8 @@ const FUENTE: Record<string, string> = { local: 'asignado en Aptus', rol_proyect
 const MOV_TIPO: Record<string, string> = { tiempo: 'tiempo', gasto: 'gasto', cargo_fijo: 'honorario fijo' }
 
 function App() {
+  // Nombre del impuesto del despacho (IVA, ITBIS…) desde su perfil; los textos lo leen con impuestoDespacho().
+  usePerfil()
   const [theme, setTheme] = useTheme()
   const params = useMemo(() => new URLSearchParams(window.location.search), [])
   const organizationId = params.get('organization_id')
@@ -297,7 +300,7 @@ function App() {
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                 {[
                   ['Honorarios por hora', t.subtotalHonorariosHoras], ['Honorarios fijos', t.subtotalHonorariosFijos], ['Descuento', t.descuento ? -t.descuento : 0],
-                  ['Ajuste', t.ajuste], ['Gastos', t.subtotalGastos], ['Total antes de IVA', t.total],
+                  ['Ajuste', t.ajuste], ['Gastos', t.subtotalGastos], [`Total antes de ${impuestoDespacho()}`, t.total],
                 ].map(([label, value], i) => (
                   <div key={label as string} className={cn('rounded-xl border p-3', i === 5 ? 'border-theme-from bg-theme-light/50' : 'border-slate-200 bg-white')}>
                     <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">{label}</p>
@@ -443,7 +446,7 @@ function App() {
                     <div className="overflow-x-auto -mx-4 px-4">
                       <table className="w-full text-sm min-w-[640px]">
                         <thead className="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
-                          <tr><th className="text-left py-2 font-semibold">Concepto</th><th className="text-left py-2 font-semibold">Descripción</th><th className="text-left py-2 font-semibold">IVA</th>
+                          <tr><th className="text-left py-2 font-semibold">Concepto</th><th className="text-left py-2 font-semibold">Descripción</th><th className="text-left py-2 font-semibold">{impuestoDespacho()}</th>
                             <th className="text-right py-2 font-semibold">Subtotal</th><th className="text-right py-2 font-semibold">Descuento</th><th className="text-right py-2 font-semibold">Importe</th></tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
